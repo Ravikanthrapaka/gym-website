@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IronCore Gym — Forge Your Legend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Bebas Neue', 'sans-serif'],
+          condensed: ['Barlow Condensed', 'sans-serif'],
+          body: ['Barlow', 'sans-serif'],
+        },
+        colors: {
+          neon: '#39FF14',
+          ember: '#FF2D2D',
+          iron: '#111111',
+          steel: '#1A1A1A',
+          ash: '#2A2A2A',
+          smoke: '#3A3A3A',
+          silver: '#9A9A9A',
+        },
+      }
+    }
+  }
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: #0a0a0a; color: #e0e0e0; font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #111; }
+  ::-webkit-scrollbar-thumb { background: #39FF14; border-radius: 2px; }
+
+  #navbar { transition: all 0.4s ease; }
+  #navbar.scrolled {
+    background: rgba(10,10,10,0.97) !important;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(57,255,20,0.15);
+    box-shadow: 0 0 40px rgba(57,255,20,0.05);
+  }
+  .nav-link {
+    position: relative;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    color: #aaa;
+    transition: color 0.3s;
+    text-decoration: none;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0; right: 0;
+    height: 1px;
+    background: #39FF14;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .nav-link:hover { color: #39FF14; }
+  .nav-link:hover::after { transform: scaleX(1); }
+
+  .hero-bg {
+    background: linear-gradient(to bottom right, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.65) 50%, rgba(255,45,45,0.08) 100%),
+                url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1800&q=80') center/cover no-repeat;
+  }
+  .hero-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, #fff 40%, #39FF14 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #aaa;
+  }
+
+  .btn-neon {
+    display: inline-block;
+    background: #39FF14;
+    color: #000;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.85rem 2.5rem;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    text-decoration: none;
+  }
+  .btn-neon:hover {
+    background: #fff;
+    box-shadow: 0 0 30px rgba(57,255,20,0.6), 0 0 60px rgba(57,255,20,0.3);
+    transform: translateY(-2px);
+  }
+  .btn-outline {
+    display: inline-block;
+    background: transparent;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.85rem 2.5rem;
+    font-size: 0.95rem;
+    border: 1px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    text-decoration: none;
+  }
+  .btn-outline:hover {
+    border-color: #39FF14;
+    color: #39FF14;
+    box-shadow: 0 0 20px rgba(57,255,20,0.2);
+    transform: translateY(-2px);
+  }
+
+  .ticker-wrap { overflow: hidden; background: #39FF14; }
+  .ticker { display: flex; animation: ticker 30s linear infinite; white-space: nowrap; }
+  .ticker-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.05rem;
+    letter-spacing: 0.1em;
+    color: #000;
+    padding: 0.55rem 2rem;
+    border-right: 2px solid rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  .section-label {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: #39FF14;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: 0.03em;
+    color: #fff;
+  }
+  .accent-line { width: 3rem; height: 3px; background: #39FF14; margin: 1.2rem 0; }
+  .accent-line.mx-auto { margin-left: auto; margin-right: auto; }
+
+  .stat-card {
+    background: rgba(57,255,20,0.05);
+    border: 1px solid rgba(57,255,20,0.15);
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .stat-card:hover { background: rgba(57,255,20,0.1); border-color: rgba(57,255,20,0.4); transform: translateY(-4px); }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 3.2rem; color: #39FF14; line-height: 1; }
+  .stat-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: #666; margin-top: 0.3rem; }
+
+  .service-card {
+    position: relative;
+    overflow: hidden;
+    background: #111;
+    border: 1px solid #1e1e1e;
+    transition: all 0.4s ease;
+    cursor: pointer;
+  }
+  .service-card:hover { border-color: #39FF14; transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 30px rgba(57,255,20,0.1); }
+  .service-img { height: 220px; background-size: cover; background-position: center; transition: transform 0.6s ease; }
+  .service-card:hover .service-img { transform: scale(1.08); }
+  .service-icon {
+    width: 3rem; height: 3rem;
+    background: rgba(57,255,20,0.08);
+    border: 1px solid rgba(57,255,20,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; margin-bottom: 1rem;
+  }
+
+  .trainer-card { position: relative; overflow: hidden; background: #111; border: 1px solid #1e1e1e; transition: all 0.4s; }
+  .trainer-card:hover { border-color: rgba(57,255,20,0.4); box-shadow: 0 0 40px rgba(57,255,20,0.08); }
+  .trainer-img-wrap { position: relative; overflow: hidden; height: 300px; }
+  .trainer-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; filter: grayscale(25%); }
+  .trainer-card:hover .trainer-img { transform: scale(1.06); filter: grayscale(0%); }
+  .trainer-badge {
+    position: absolute; top: 1rem; right: 1rem;
+    background: #39FF14; color: #000;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+  }
+  .trainer-social {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(57,255,20,0.9);
+    display: flex; justify-content: center; gap: 1.5rem;
+    padding: 0.8rem;
+    transform: translateY(100%);
+    transition: transform 0.4s;
+  }
+  .trainer-social a { color: #000; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.85rem; text-decoration: none; letter-spacing: 0.1em; }
+  .trainer-card:hover .trainer-social { transform: translateY(0); }
+
+  .plan-card { background: #111; border: 1px solid #1e1e1e; padding: 2.5rem 2rem; position: relative; transition: all 0.4s; overflow: hidden; }
+  .plan-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #222; transition: background 0.3s; }
+  .plan-card:hover { transform: translateY(-6px); }
+  .plan-card.featured { background: linear-gradient(160deg, #0e130e 0%, #0a110a 100%); border-color: #39FF14; box-shadow: 0 0 50px rgba(57,255,20,0.12); }
+  .plan-card.featured::before { background: #39FF14; }
+  .plan-popular {
+    position: absolute; top: 0; right: 2rem;
+    background: #39FF14; color: #000;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+  }
+  .plan-name { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase; color: #555; margin-bottom: 0.8rem; }
+  .plan-card.featured .plan-name { color: #39FF14; }
+  .plan-price { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; line-height: 1; color: #fff; margin-bottom: 0.2rem; }
+  .plan-price sup { font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 600; color: #39FF14; vertical-align: super; }
+  .plan-period { font-family: 'Barlow Condensed', sans-serif; font-size: 0.8rem; color: #444; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2rem; }
+  .plan-feature { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.9rem; color: #bbb; }
+  .plan-feature:last-child { border-bottom: none; }
+  .check { color: #39FF14; font-size: 0.75rem; }
+  .cross { color: #333; font-size: 0.75rem; }
+
+  .testi-card { background: #111; border: 1px solid #1e1e1e; padding: 2rem; position: relative; transition: all 0.4s; }
+  .testi-card:hover { border-color: rgba(57,255,20,0.3); transform: translateY(-4px); }
+  .testi-card::before { content: '\201C'; position: absolute; top: 0.5rem; right: 1.5rem; font-family: 'Bebas Neue', sans-serif; font-size: 7rem; color: rgba(57,255,20,0.08); line-height: 1; }
+  .stars { color: #39FF14; letter-spacing: 0.05em; }
+  .testi-avatar { width: 3rem; height: 3rem; object-fit: cover; border: 2px solid #39FF14; }
+
+  .contact-input {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid #1e1e1e;
+    color: #e0e0e0;
+    padding: 0.9rem 1.2rem;
+    width: 100%;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .contact-input:focus { border-color: #39FF14; background: rgba(57,255,20,0.03); box-shadow: 0 0 20px rgba(57,255,20,0.06); }
+  .contact-input::placeholder { color: #444; }
+
+  .social-btn {
+    width: 2.5rem; height: 2.5rem;
+    background: #111; border: 1px solid #222;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #666; font-size: 0.85rem;
+    transition: all 0.3s; text-decoration: none;
+  }
+  .social-btn:hover { background: #39FF14; border-color: #39FF14; color: #000; transform: translateY(-3px); box-shadow: 0 0 20px rgba(57,255,20,0.4); }
+
+  .footer-link { color: #555; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.1em; font-size: 0.85rem; text-transform: uppercase; text-decoration: none; transition: color 0.3s; }
+  .footer-link:hover { color: #39FF14; }
+
+  .neon-divider { height: 1px; background: linear-gradient(to right, transparent, rgba(57,255,20,0.3), transparent); }
+
+  #mobile-menu {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.98);
+    z-index: 9999; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
+  }
+  #mobile-menu.open { display: flex; }
+  .mobile-nav-link { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: #fff; text-decoration: none; letter-spacing: 0.1em; transition: color 0.3s; }
+  .mobile-nav-link:hover { color: #39FF14; }
+
+  .hamburger { cursor: pointer; display: flex; flex-direction: column; gap: 5px; }
+  .hamburger span { display: block; width: 26px; height: 2px; background: #fff; transition: all 0.3s; }
+  .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left { opacity: 0; transform: translateX(-50px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right { opacity: 0; transform: translateX(50px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  .toggle-wrapper { display: flex; align-items: center; background: #111; border: 1px solid #1e1e1e; padding: 0.3rem; width: fit-content; margin: 0 auto; }
+  .toggle-btn { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.85rem; padding: 0.5rem 1.5rem; cursor: pointer; color: #555; transition: all 0.3s; border: none; background: transparent; }
+  .toggle-btn.active { background: #39FF14; color: #000; }
+
+  .contact-label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: #444; margin-bottom: 0.5rem; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulseLine { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 px-6 md:px-12 py-4 flex items-center justify-between">
+  <a href="#" style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+    <div style="width:32px;height:32px;background:#39FF14;display:flex;align-items:center;justify-content:center;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%)">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:0.85rem;color:#000;font-weight:bold;">IC</span>
+    </div>
+    <span style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:#fff;letter-spacing:0.05em;">IRON<span style="color:#39FF14;">CORE</span></span>
+  </a>
+  <div class="hidden md:flex items-center" style="gap:2rem;">
+    <a href="#about" class="nav-link">About</a>
+    <a href="#services" class="nav-link">Services</a>
+    <a href="#trainers" class="nav-link">Trainers</a>
+    <a href="#plans" class="nav-link">Plans</a>
+    <a href="#contact" class="nav-link">Contact</a>
+    <a href="#plans" class="btn-neon" style="padding:0.65rem 1.8rem;font-size:0.85rem;">Join Now</a>
+  </div>
+  <div class="md:hidden hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu">
+  <button id="close-menu" style="position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;color:#fff;font-size:2rem;cursor:pointer;">✕</button>
+  <a href="#about" class="mobile-nav-link" onclick="closeMobileMenu()">About</a>
+  <a href="#services" class="mobile-nav-link" onclick="closeMobileMenu()">Services</a>
+  <a href="#trainers" class="mobile-nav-link" onclick="closeMobileMenu()">Trainers</a>
+  <a href="#plans" class="mobile-nav-link" onclick="closeMobileMenu()">Plans</a>
+  <a href="#contact" class="mobile-nav-link" onclick="closeMobileMenu()">Contact</a>
+  <a href="#plans" class="btn-neon" onclick="closeMobileMenu()" style="margin-top:1rem;">Join Now</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero-bg relative min-h-screen flex items-center justify-center overflow-hidden">
+  <!-- Grid overlay -->
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(57,255,20,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,20,0.025) 1px,transparent 1px);background-size:60px 60px;"></div>
+  <!-- Corner accents -->
+  <div style="position:absolute;top:6rem;left:2rem;width:60px;height:60px;border-top:2px solid #39FF14;border-left:2px solid #39FF14;opacity:0.5;"></div>
+  <div style="position:absolute;bottom:6rem;right:2rem;width:60px;height:60px;border-bottom:2px solid #39FF14;border-right:2px solid #39FF14;opacity:0.5;"></div>
+
+  <div style="position:relative;z-index:10;text-align:center;padding:0 1.5rem;max-width:1000px;margin:0 auto;">
+    <p class="section-label" style="margin-bottom:1.5rem;opacity:0;animation:fadeUp 0.8s 0.2s forwards;">Est. 2015 — Premium Fitness Center</p>
+    <h1 class="hero-headline" style="margin-bottom:1.5rem;opacity:0;animation:fadeUp 0.9s 0.4s forwards;">
+      Transform<br/>Your Body
+    </h1>
+    <p class="hero-sub" style="margin-bottom:2.5rem;opacity:0;animation:fadeUp 0.9s 0.6s forwards;">
+      Push your limits. Achieve your goals. Forge your legend.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;opacity:0;animation:fadeUp 0.9s 0.8s forwards;">
+      <a href="#plans" class="btn-neon">Join Now</a>
+      <a href="#plans" class="btn-outline">View Plans</a>
+    </div>
+    <!-- Hero stats -->
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:2rem;margin-top:4rem;opacity:0;animation:fadeUp 0.9s 1s forwards;">
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:#39FF14;">2500+</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.22em;color:#555;text-transform:uppercase;">Active Members</div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,0.08);"></div>
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:#39FF14;">18+</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.22em;color:#555;text-transform:uppercase;">Expert Trainers</div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,0.08);"></div>
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:#39FF14;">10Y+</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.22em;color:#555;text-transform:uppercase;">Years of Legacy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div style="position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.5rem;opacity:0;animation:fadeUp 1s 1.4s forwards;">
+    <span style="font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;letter-spacing:0.35em;color:#444;text-transform:uppercase;">Scroll</span>
+    <div style="width:1px;height:40px;background:linear-gradient(to bottom,#39FF14,transparent);animation:pulseLine 2s infinite;"></div>
+  </div>
+</section>
+
+<!-- Ticker -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <div class="ticker-item"><span>⚡</span>Strength Training</div>
+    <div class="ticker-item"><span>🔥</span>Cardio Classes</div>
+    <div class="ticker-item"><span>💪</span>Personal Training</div>
+    <div class="ticker-item"><span>🏋️</span>Olympic Lifting</div>
+    <div class="ticker-item"><span>⚡</span>HIIT Sessions</div>
+    <div class="ticker-item"><span>🔥</span>Nutrition Plans</div>
+    <div class="ticker-item"><span>💪</span>Recovery Zone</div>
+    <div class="ticker-item"><span>🏋️</span>CrossFit</div>
+    <div class="ticker-item"><span>⚡</span>Strength Training</div>
+    <div class="ticker-item"><span>🔥</span>Cardio Classes</div>
+    <div class="ticker-item"><span>💪</span>Personal Training</div>
+    <div class="ticker-item"><span>🏋️</span>Olympic Lifting</div>
+    <div class="ticker-item"><span>⚡</span>HIIT Sessions</div>
+    <div class="ticker-item"><span>🔥</span>Nutrition Plans</div>
+    <div class="ticker-item"><span>💪</span>Recovery Zone</div>
+    <div class="ticker-item"><span>🏋️</span>CrossFit</div>
+  </div>
+</div>
+
+<!-- ─── ABOUT ─── -->
+<section id="about" style="padding:6rem 3rem;max-width:1280px;margin:0 auto;">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;" class="about-grid">
+    <!-- Images -->
+    <div class="reveal-left" style="position:relative;min-height:480px;">
+      <div style="position:absolute;top:0;left:0;right:2rem;bottom:2rem;background:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=900&q=80') center/cover;"></div>
+      <div style="position:absolute;bottom:0;right:0;width:180px;height:180px;background:url('https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=600&q=80') center/cover;border:4px solid #0a0a0a;"></div>
+      <div style="position:absolute;top:-1rem;left:-1rem;width:70px;height:70px;border-top:3px solid #39FF14;border-left:3px solid #39FF14;"></div>
+      <div style="position:absolute;top:1.5rem;left:1.5rem;background:#39FF14;color:#000;font-family:'Bebas Neue',sans-serif;font-size:1rem;padding:0.5rem 1rem;letter-spacing:0.1em;">10 YEARS STRONG</div>
+    </div>
+    <!-- Text -->
+    <div class="reveal-right">
+      <span class="section-label" style="margin-bottom:1rem;">About IronCore</span>
+      <h2 class="section-title" style="margin-bottom:0.5rem;">Where Iron<br/>Meets Will</h2>
+      <div class="accent-line"></div>
+      <p style="color:#999;line-height:1.8;margin-bottom:1.2rem;font-size:0.97rem;">
+        IronCore Gym isn't just a fitness center — it's a forge where ordinary people become extraordinary. Since 2015, we've been building bodies and breaking limits with world-class equipment, elite coaching, and a culture of relentless discipline.
+      </p>
+      <p style="color:#999;line-height:1.8;margin-bottom:2.5rem;font-size:0.97rem;">
+        Whether you're a beginner stepping in for the first time or a seasoned athlete chasing a new peak, IronCore is your arena. Strength. Discipline. Results. That's our promise.
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;">
+        <div class="stat-card"><div class="stat-num">2.5K</div><div class="stat-label">Members</div></div>
+        <div class="stat-card"><div class="stat-num">18</div><div class="stat-label">Trainers</div></div>
+        <div class="stat-card"><div class="stat-num">10Y</div><div class="stat-label">Legacy</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- ─── SERVICES ─── -->
+<section id="services" style="padding:6rem 3rem;max-width:1280px;margin:0 auto;">
+  <div class="reveal" style="text-align:center;margin-bottom:4rem;">
+    <span class="section-label" style="margin-bottom:1rem;">What We Offer</span>
+    <h2 class="section-title">Elite Training<br/>Programs</h2>
+    <div class="accent-line mx-auto"></div>
+    <p style="color:#777;max-width:420px;margin:1rem auto 0;">Every program is built around your goals, guided by science, and forged with intensity.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;" class="services-grid">
+
+    <div class="service-card reveal" style="transition-delay:0s;">
+      <div style="overflow:hidden;">
+        <div class="service-img" style="background-image:url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=800&q=80');"></div>
+      </div>
+      <div style="padding:1.5rem;">
+        <div class="service-icon">🎯</div>
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:700;letter-spacing:0.05em;color:#fff;margin-bottom:0.5rem;">Personal Training</h3>
+        <p style="color:#777;font-size:0.88rem;line-height:1.7;margin-bottom:1rem;">1-on-1 sessions tailored to you. Your coach tracks every rep, optimizes every set, and pushes you beyond your limits.</p>
+        <div style="display:flex;align-items:center;gap:0.5rem;color:#39FF14;font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;">Learn More <span>→</span></div>
+      </div>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:0.15s;">
+      <div style="overflow:hidden;">
+        <div class="service-img" style="background-image:url('https://images.unsplash.com/photo-1567598508481-65985588e295?w=800&q=80');"></div>
+      </div>
+      <div style="padding:1.5rem;">
+        <div class="service-icon">🏋️</div>
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:700;letter-spacing:0.05em;color:#fff;margin-bottom:0.5rem;">Weight Training</h3>
+        <p style="color:#777;font-size:0.88rem;line-height:1.7;margin-bottom:1rem;">Build raw power and sculpt your physique. Access premium free weights, barbells, and resistance machines in our iron paradise.</p>
+        <div style="display:flex;align-items:center;gap:0.5rem;color:#39FF14;font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;">Learn More <span>→</span></div>
+      </div>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:0.3s;">
+      <div style="overflow:hidden;">
+        <div class="service-img" style="background-image:url('https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=800&q=80');"></div>
+      </div>
+      <div style="padding:1.5rem;">
+        <div class="service-icon">🔥</div>
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:700;letter-spacing:0.05em;color:#fff;margin-bottom:0.5rem;">Cardio Training</h3>
+        <p style="color:#777;font-size:0.88rem;line-height:1.7;margin-bottom:1rem;">Blast fat and boost endurance with cutting-edge cardio equipment, HIIT classes, and heart-rate guided conditioning.</p>
+        <div style="display:flex;align-items:center;gap:0.5rem;color:#39FF14;font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;">Learn More <span>→</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- ─── TRAINERS ─── -->
+<section id="trainers" style="padding:6rem 3rem;max-width:1280px;margin:0 auto;">
+  <div class="reveal" style="text-align:center;margin-bottom:4rem;">
+    <span class="section-label" style="margin-bottom:1rem;">The Coaches</span>
+    <h2 class="section-title">Meet Your<br/>Champions</h2>
+    <div class="accent-line mx-auto"></div>
+    <p style="color:#777;max-width:420px;margin:1rem auto 0;">Certified. Battle-tested. Committed to your transformation.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;" class="trainers-grid">
+
+    <div class="trainer-card reveal" style="transition-delay:0s;">
+      <div class="trainer-img-wrap">
+        <img class="trainer-img" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80" alt="Marcus Reid" loading="lazy"/>
+        <div class="trainer-badge">Head Coach</div>
+        <div class="trainer-social">
+          <a href="#">IG</a><a href="#">YT</a>
+        </div>
+      </div>
+      <div style="padding:1rem 1.2rem 1.2rem;">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:0.05em;color:#fff;">Marcus Reid</h3>
+        <p style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:#39FF14;margin-top:0.2rem;">Strength & Powerlifting</p>
+        <p style="color:#555;font-size:0.78rem;margin-top:0.4rem;">12 yrs · NSCA-CSCS</p>
+      </div>
+    </div>
+
+    <div class="trainer-card reveal" style="transition-delay:0.1s;">
+      <div class="trainer-img-wrap">
+        <img class="trainer-img" src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Z3ltJTIwdHJhaW5lcnxlbnwwfDB8MHx8fDA%3D" alt="Alicia Voss" loading="lazy"/>
+        <div class="trainer-badge">HIIT Expert</div>
+        <div class="trainer-social">
+          <a href="#">IG</a><a href="#">YT</a>
+        </div>
+      </div>
+      <div style="padding:1rem 1.2rem 1.2rem;">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:0.05em;color:#fff;">Alicia Voss</h3>
+        <p style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:#39FF14;margin-top:0.2rem;">Cardio & HIIT</p>
+        <p style="color:#555;font-size:0.78rem;margin-top:0.4rem;">8 yrs · ACE Certified PT</p>
+      </div>
+    </div>
+
+    <div class="trainer-card reveal" style="transition-delay:0.2s;">
+      <div class="trainer-img-wrap">
+        <img class="trainer-img" src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=600&q=80" alt="Jason Park" loading="lazy"/>
+        <div class="trainer-badge">Olympic Pro</div>
+        <div class="trainer-social">
+          <a href="#">IG</a><a href="#">YT</a>
+        </div>
+      </div>
+      <div style="padding:1rem 1.2rem 1.2rem;">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:0.05em;color:#fff;">Jason Park</h3>
+        <p style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:#39FF14;margin-top:0.2rem;">Olympic Lifting</p>
+        <p style="color:#555;font-size:0.78rem;margin-top:0.4rem;">10 yrs · USAW Level 2</p>
+      </div>
+    </div>
+
+    <div class="trainer-card reveal" style="transition-delay:0.3s;">
+      <div class="trainer-img-wrap">
+        <img class="trainer-img" src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=600&q=80" alt="Priya Singh" loading="lazy"/>
+        <div class="trainer-badge">Recovery</div>
+        <div class="trainer-social">
+          <a href="#">IG</a><a href="#">YT</a>
+        </div>
+      </div>
+      <div style="padding:1rem 1.2rem 1.2rem;">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:0.05em;color:#fff;">Priya Singh</h3>
+        <p style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:#39FF14;margin-top:0.2rem;">Mobility & Recovery</p>
+        <p style="color:#555;font-size:0.78rem;margin-top:0.4rem;">7 yrs · RYT-500</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- ─── PLANS ─── -->
+<section id="plans" style="padding:6rem 3rem;max-width:1280px;margin:0 auto;">
+  <div class="reveal" style="text-align:center;margin-bottom:4rem;">
+    <span class="section-label" style="margin-bottom:1rem;">Membership</span>
+    <h2 class="section-title">Choose Your<br/>Battleground</h2>
+    <div class="accent-line mx-auto"></div>
+    <p style="color:#777;max-width:380px;margin:1rem auto 2rem;">No contracts. No excuses. Cancel anytime.</p>
+    <div class="toggle-wrapper">
+      <button class="toggle-btn active" id="monthlyBtn" onclick="setPlan('monthly')">Monthly</button>
+      <button class="toggle-btn" id="annualBtn" onclick="setPlan('annual')">Annual <span style="color:#39FF14;font-size:0.65rem;"> · Save 20%</span></button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1000px;margin:0 auto;" class="plans-grid">
+
+    <div class="plan-card reveal" style="transition-delay:0s;">
+      <p class="plan-name">Basic</p>
+      <div class="plan-price"><sup>$</sup><span id="price-basic">29</span></div>
+      <p class="plan-period">per month</p>
+      <div style="margin-bottom:2rem;">
+        <div class="plan-feature"><span class="check">✓</span> Gym Floor Access</div>
+        <div class="plan-feature"><span class="check">✓</span> Locker Room Use</div>
+        <div class="plan-feature"><span class="check">✓</span> Cardio Equipment</div>
+        <div class="plan-feature"><span class="cross">✗</span> Group Classes</div>
+        <div class="plan-feature"><span class="cross">✗</span> Personal Training</div>
+        <div class="plan-feature"><span class="cross">✗</span> Nutrition Coaching</div>
+      </div>
+      <button class="btn-outline" style="width:100%;clip-path:none;padding:0.9rem;">Get Started</button>
+    </div>
+
+    <div class="plan-card featured reveal" style="transition-delay:0.15s;">
+      <div class="plan-popular">Most Popular</div>
+      <p class="plan-name">Standard</p>
+      <div class="plan-price"><sup>$</sup><span id="price-standard">59</span></div>
+      <p class="plan-period">per month</p>
+      <div style="margin-bottom:2rem;">
+        <div class="plan-feature"><span class="check">✓</span> Gym Floor Access</div>
+        <div class="plan-feature"><span class="check">✓</span> Locker Room Use</div>
+        <div class="plan-feature"><span class="check">✓</span> All Cardio Equipment</div>
+        <div class="plan-feature"><span class="check">✓</span> Group Classes (Unlimited)</div>
+        <div class="plan-feature"><span class="check">✓</span> 2 PT Sessions/Month</div>
+        <div class="plan-feature"><span class="cross">✗</span> Nutrition Coaching</div>
+      </div>
+      <button class="btn-neon" style="width:100%;clip-path:none;padding:0.9rem;border:none;cursor:pointer;">Get Started</button>
+    </div>
+
+    <div class="plan-card reveal" style="transition-delay:0.3s;">
+      <p class="plan-name">Premium</p>
+      <div class="plan-price"><sup>$</sup><span id="price-premium">99</span></div>
+      <p class="plan-period">per month</p>
+      <div style="margin-bottom:2rem;">
+        <div class="plan-feature"><span class="check">✓</span> Full Gym Access 24/7</div>
+        <div class="plan-feature"><span class="check">✓</span> Premium Locker + Towel</div>
+        <div class="plan-feature"><span class="check">✓</span> All Equipment</div>
+        <div class="plan-feature"><span class="check">✓</span> Unlimited Group Classes</div>
+        <div class="plan-feature"><span class="check">✓</span> Unlimited PT Sessions</div>
+        <div class="plan-feature"><span class="check">✓</span> Monthly Nutrition Coaching</div>
+      </div>
+      <button class="btn-outline" style="width:100%;clip-path:none;padding:0.9rem;">Get Started</button>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section id="testimonials" style="padding:6rem 3rem;max-width:1280px;margin:0 auto;">
+  <div class="reveal" style="text-align:center;margin-bottom:4rem;">
+    <span class="section-label" style="margin-bottom:1rem;">Real Results</span>
+    <h2 class="section-title">Members Who<br/>Conquered</h2>
+    <div class="accent-line mx-auto"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;" class="testi-grid">
+
+    <div class="testi-card reveal" style="transition-delay:0s;">
+      <div class="stars" style="margin-bottom:1rem;">★★★★★</div>
+      <p style="color:#888;line-height:1.8;margin-bottom:1.5rem;font-size:0.9rem;position:relative;z-index:1;">"IronCore completely changed my life. In 6 months I lost 32 lbs and gained more confidence than I ever imagined. Marcus pushed me past every limit I thought I had."</p>
+      <div style="display:flex;align-items:center;gap:0.8rem;">
+        <img class="testi-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80" alt="David K" loading="lazy"/>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;color:#fff;">David K.</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;color:#39FF14;">Lost 32 lbs · 6 months</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal" style="transition-delay:0.15s;">
+      <div class="stars" style="margin-bottom:1rem;">★★★★★</div>
+      <p style="color:#888;line-height:1.8;margin-bottom:1.5rem;font-size:0.9rem;position:relative;z-index:1;">"The trainers here are in a league of their own. Alicia's HIIT classes are brutal in the best way. I've never sweat so much or felt so alive. Best investment I ever made."</p>
+      <div style="display:flex;align-items:center;gap:0.8rem;">
+        <img class="testi-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80" alt="Sarah M" loading="lazy"/>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;color:#fff;">Sarah M.</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;color:#39FF14;">Completed first marathon</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal" style="transition-delay:0.3s;">
+      <div class="stars" style="margin-bottom:1rem;">★★★★★</div>
+      <p style="color:#888;line-height:1.8;margin-bottom:1.5rem;font-size:0.9rem;position:relative;z-index:1;">"From skinny to strong — IronCore's premium plan was worth every penny. Jason's Olympic lifting program added 40kg to my total in just 4 months. The culture is unmatched."</p>
+      <div style="display:flex;align-items:center;gap:0.8rem;">
+        <img class="testi-avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&q=80" alt="Ryan T" loading="lazy"/>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;color:#fff;">Ryan T.</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;color:#39FF14;">+40kg total · 4 months</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA BANNER ─── -->
+<section style="position:relative;padding:6rem 3rem;overflow:hidden;background:linear-gradient(135deg,#0a0a0a 0%,#0d130d 100%);">
+  <div style="position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1600&q=80') center/cover;opacity:0.06;"></div>
+  <div style="position:absolute;top:0;left:0;width:300px;height:300px;background:radial-gradient(circle,rgba(57,255,20,0.06) 0%,transparent 70%);"></div>
+  <div style="position:relative;text-align:center;" class="reveal">
+    <span class="section-label" style="margin-bottom:1rem;">Limited Time Offer</span>
+    <h2 class="section-title" style="margin-bottom:1.5rem;">First Month<br/><span style="color:#39FF14;">On Us</span></h2>
+    <p style="color:#666;margin-bottom:2.5rem;max-width:380px;margin-left:auto;margin-right:auto;">Join before month's end and train free for 30 days. No commitments. Pure results.</p>
+    <a href="#contact" class="btn-neon" style="font-size:1rem;padding:1rem 3rem;">Claim Your Free Month</a>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- ─── CONTACT ─── -->
+<section id="contact" style="padding:6rem 3rem;max-width:1280px;margin:0 auto;">
+  <div class="reveal" style="text-align:center;margin-bottom:4rem;">
+    <span class="section-label" style="margin-bottom:1rem;">Get In Touch</span>
+    <h2 class="section-title">Start Your<br/>Journey Today</h2>
+    <div class="accent-line mx-auto"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;" class="contact-grid">
+
+    <!-- Form -->
+    <div class="reveal-left">
+      <div style="background:#0f0f0f;border:1px solid #1a1a1a;padding:2.5rem;">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;font-weight:700;color:#fff;letter-spacing:0.05em;margin-bottom:2rem;">Send Us a Message</h3>
+        <div style="display:flex;flex-direction:column;gap:1.2rem;">
+          <div>
+            <label class="contact-label">Full Name</label>
+            <input type="text" placeholder="John Doe" class="contact-input"/>
+          </div>
+          <div>
+            <label class="contact-label">Email Address</label>
+            <input type="email" placeholder="john@example.com" class="contact-input"/>
+          </div>
+          <div>
+            <label class="contact-label">Interested In</label>
+            <select class="contact-input" style="cursor:pointer;">
+              <option style="background:#111;" value="">Select a program...</option>
+              <option style="background:#111;">Personal Training</option>
+              <option style="background:#111;">Weight Training</option>
+              <option style="background:#111;">Cardio Programs</option>
+              <option style="background:#111;">Membership Plans</option>
+            </select>
+          </div>
+          <div>
+            <label class="contact-label">Message</label>
+            <textarea placeholder="Tell us about your fitness goals..." class="contact-input" rows="4" style="resize:none;"></textarea>
+          </div>
+          <button class="btn-neon" style="clip-path:none;width:100%;padding:1rem;border:none;cursor:pointer;font-size:1rem;" onclick="handleSubmit(this)">Send Message →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="reveal-right">
+      <div style="border-bottom:1px solid rgba(255,255,255,0.05);padding:1.2rem 0;display:flex;align-items:flex-start;gap:1rem;">
+        <div style="width:44px;height:44px;background:rgba(57,255,20,0.07);border:1px solid rgba(57,255,20,0.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;">📍</div>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;letter-spacing:0.22em;text-transform:uppercase;color:#444;margin-bottom:0.3rem;">Location</div>
+          <div style="color:#ccc;font-size:0.95rem;line-height:1.6;">47 Iron Street, Forge District<br/>INDIA, NY 10001</div>
+        </div>
+      </div>
+      <div style="border-bottom:1px solid rgba(255,255,255,0.05);padding:1.2rem 0;display:flex;align-items:flex-start;gap:1rem;">
+        <div style="width:44px;height:44px;background:rgba(57,255,20,0.07);border:1px solid rgba(57,255,20,0.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;">📞</div>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;letter-spacing:0.22em;text-transform:uppercase;color:#444;margin-bottom:0.3rem;">Phone</div>
+          <div style="color:#ccc;font-size:0.95rem;line-height:1.6;">+1 (212) 555-IRON<br/>Mon–Sun: 5AM – 11PM</div>
+        </div>
+      </div>
+      <div style="border-bottom:1px solid rgba(255,255,255,0.05);padding:1.2rem 0;display:flex;align-items:flex-start;gap:1rem;">
+        <div style="width:44px;height:44px;background:rgba(57,255,20,0.07);border:1px solid rgba(57,255,20,0.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;">✉️</div>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;letter-spacing:0.22em;text-transform:uppercase;color:#444;margin-bottom:0.3rem;">Email</div>
+          <div style="color:#ccc;font-size:0.95rem;line-height:1.6;">forge@ironcoregym.com<br/>info@ironcoregym.com</div>
+        </div>
+      </div>
+      <div style="padding:1.2rem 0;display:flex;align-items:flex-start;gap:1rem;">
+        <div style="width:44px;height:44px;background:rgba(57,255,20,0.07);border:1px solid rgba(57,255,20,0.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;">⏰</div>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;letter-spacing:0.22em;text-transform:uppercase;color:#444;margin-bottom:0.3rem;">Hours</div>
+          <div style="color:#ccc;font-size:0.95rem;line-height:1.6;">Weekdays: 5AM – 11PM<br/>Weekends: 6AM – 10PM</div>
+        </div>
+      </div>
+
+      <!-- Social -->
+      <div style="margin-top:2rem;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;letter-spacing:0.25em;text-transform:uppercase;color:#444;margin-bottom:1rem;">Follow Us</div>
+        <div style="display:flex;gap:0.6rem;">
+          <a href="#" class="social-btn" title="Instagram">📷</a>
+          <a href="#" class="social-btn" title="Twitter">🐦</a>
+          <a href="#" class="social-btn" title="Facebook">👤</a>
+          <a href="#" class="social-btn" title="YouTube">▶️</a>
+          <a href="#" class="social-btn" title="TikTok">🎵</a>
+        </div>
+      </div>
+
+      <!-- Map placeholder -->
+      <div style="margin-top:2rem;background:#0f0f0f;border:1px solid #1a1a1a;height:180px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(57,255,20,0.04) 0%,transparent 100%);"></div>
+        <div style="text-align:center;position:relative;">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">📍</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;letter-spacing:0.2em;text-transform:uppercase;color:#444;">47 Iron Street, New York</div>
+          <a href="#" style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;color:#39FF14;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;display:block;margin-top:0.5rem;">Get Directions →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer style="background:#060606;border-top:1px solid rgba(57,255,20,0.08);padding:3rem 3rem 2rem;">
+  <div style="max-width:1280px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;margin-bottom:3rem;" class="footer-grid">
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:#fff;letter-spacing:0.05em;margin-bottom:1rem;">IRON<span style="color:#39FF14;">CORE</span> GYM</div>
+        <p style="color:#444;font-size:0.9rem;max-width:300px;line-height:1.7;">Forge your legend. Build your legacy. IronCore — where iron meets will since 2015.</p>
+        <div style="display:flex;gap:0.5rem;margin-top:1.5rem;">
+          <a href="#" class="social-btn">📷</a>
+          <a href="#" class="social-btn">🐦</a>
+          <a href="#" class="social-btn">👤</a>
+          <a href="#" class="social-btn">▶️</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.3em;text-transform:uppercase;color:#39FF14;margin-bottom:1.5rem;">Quick Links</div>
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+          <a href="#about" class="footer-link">About Us</a>
+          <a href="#services" class="footer-link">Services</a>
+          <a href="#trainers" class="footer-link">Trainers</a>
+          <a href="#plans" class="footer-link">Membership</a>
+          <a href="#contact" class="footer-link">Contact</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;letter-spacing:0.3em;text-transform:uppercase;color:#39FF14;margin-bottom:1.5rem;">Programs</div>
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+          <a href="#" class="footer-link">Personal Training</a>
+          <a href="#" class="footer-link">Weight Training</a>
+          <a href="#" class="footer-link">Cardio & HIIT</a>
+          <a href="#" class="footer-link">Olympic Lifting</a>
+          <a href="#" class="footer-link">Nutrition Coaching</a>
+        </div>
+      </div>
+    </div>
+    <div class="neon-divider" style="margin-bottom:1.5rem;"></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+      <p style="color:#2a2a2a;font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;letter-spacing:0.08em;">© 2025 IronCore Gym. All Rights Reserved.</p>
+      <div style="display:flex;gap:2rem;">
+        <a href="#" class="footer-link">Privacy</a>
+        <a href="#" class="footer-link">Terms</a>
+        <a href="#" class="footer-link">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:2rem;right:2rem;background:#39FF14;color:#000;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:1rem 1.8rem;font-size:0.88rem;transform:translateX(200%);transition:transform 0.5s ease;z-index:9999;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);">
+  ✓ Message Sent! We'll contact you soon.
+</div>
+
+<!-- Responsive grid fix -->
+<style>
+  @media (max-width: 900px) {
+    .about-grid { grid-template-columns: 1fr !important; }
+    .about-grid > div:first-child { min-height: 320px !important; }
+    .services-grid { grid-template-columns: 1fr !important; }
+    .trainers-grid { grid-template-columns: repeat(2,1fr) !important; }
+    .plans-grid { grid-template-columns: 1fr !important; max-width: 420px !important; }
+    .testi-grid { grid-template-columns: 1fr !important; }
+    .contact-grid { grid-template-columns: 1fr !important; }
+    .footer-grid { grid-template-columns: 1fr !important; }
+    section { padding: 4rem 1.5rem !important; }
+    footer { padding: 3rem 1.5rem 2rem !important; }
+  }
+  @media (max-width: 600px) {
+    .trainers-grid { grid-template-columns: 1fr !important; }
+    .hero-headline { font-size: 4rem !important; }
+  }
+</style>
+
+<script>
+  // Navbar
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Mobile menu
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  document.getElementById('close-menu').addEventListener('click', closeMobileMenu);
+  function closeMobileMenu() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const delay = parseFloat(entry.target.style.transitionDelay || '0') * 1000;
+        setTimeout(() => entry.target.classList.add('visible'), delay);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+
+  // Plan toggle
+  const prices = {
+    monthly: { basic: 29, standard: 59, premium: 99 },
+    annual:  { basic: 23, standard: 47, premium: 79 }
+  };
+  function setPlan(type) {
+    document.getElementById('monthlyBtn').classList.toggle('active', type === 'monthly');
+    document.getElementById('annualBtn').classList.toggle('active', type === 'annual');
+    ['basic','standard','premium'].forEach(plan => animatePrice('price-'+plan, prices[type][plan]));
+  }
+  function animatePrice(id, target) {
+    const el = document.getElementById(id);
+    const start = parseInt(el.textContent);
+    const t0 = performance.now();
+    const dur = 400;
+    (function step(now) {
+      const p = Math.min((now - t0) / dur, 1);
+      el.textContent = Math.round(start + (target - start) * p);
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  // Contact submit
+  function handleSubmit(btn) {
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = '✓ Sent!';
+      const toast = document.getElementById('toast');
+      toast.style.transform = 'translateX(0)';
+      setTimeout(() => { toast.style.transform = 'translateX(200%)'; }, 4000);
+      setTimeout(() => { btn.textContent = 'Send Message →'; btn.disabled = false; }, 3000);
+    }, 1500);
+  }
+
+  // Active nav highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+    navLinks.forEach(l => {
+      l.style.color = l.getAttribute('href') === '#' + current ? '#39FF14' : '';
+    });
+  });
+</script>
+</body>
+</html>
